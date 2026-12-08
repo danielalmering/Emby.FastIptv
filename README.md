@@ -26,8 +26,9 @@ including EPG (guide data) support via XMLTV.
 ## Building
 
 The project references Emby Server's assemblies directly from its install
-location (`$(ProgramFiles)\Emby-Server\system\*.dll` by default), so Emby
-Server must be installed on the build machine.
+location, so Emby Server must be installed on the build machine. It looks in
+`%APPDATA%\Emby-Server\system`, then `/opt/emby-server/system` (Linux `.deb`),
+then `%ProgramFiles%\Emby-Server\system`, and prints the one it picked.
 
 ```bash
 dotnet build Emby.FastIptv/Emby.FastIptv.csproj -c Release
@@ -35,15 +36,20 @@ dotnet build Emby.FastIptv/Emby.FastIptv.csproj -c Release
 
 This produces `Emby.FastIptv/bin/Release/net8.0/Emby.FastIptv.dll`.
 
-If your Emby Server is installed somewhere other than the default
-`Program Files` path, edit the `HintPath` entries in
-`Emby.FastIptv/Emby.FastIptv.csproj` to point at your install's `system`
-folder.
+For an install elsewhere, point the build at its `system` folder:
+
+```bash
+dotnet build Emby.FastIptv/Emby.FastIptv.csproj -c Release -p:EmbySystemDir=/path/to/system
+```
 
 ## Installing
 
+The same DLL works on Emby Server 4.9 and 4.11 (beta).
+
 1. Build the plugin (see above), or download a release build.
-2. Copy `Emby.FastIptv.dll` to `C:\ProgramData\Emby-Server\plugins\Emby.FastIptv\`.
+2. Copy `Emby.FastIptv.dll` flat into Emby's `plugins` folder — not into a subfolder:
+   - Windows: `%APPDATA%\Emby-Server\programdata\plugins\`
+   - Linux (`.deb` install): `/var/lib/emby/plugins/`, owned by the `emby` user
 3. Restart the Emby Server service.
 4. In Emby's dashboard, go to **Live TV → Tuner Devices → Add** and select
    **FastIptv** to configure a new tuner (M3U URL, User-Agent, headers, EPG
