@@ -92,8 +92,15 @@ namespace Emby.FastIptv.LiveTv
             return Task.CompletedTask;
         }
 
-        public Task<List<TunerHostInfo>> DiscoverDevices(int ms, CancellationToken ct)
+        // ITunerHost.DiscoverDevices lost its duration argument in Emby 4.11. Both overloads stay so
+        // one DLL loads on 4.9 and 4.11. They must be virtual: the runtime only maps an interface
+        // slot onto a virtual method, and whichever overload the build's reference assemblies do
+        // not declare would otherwise compile as a plain method and fail to load on the other version.
+        public virtual Task<List<TunerHostInfo>> DiscoverDevices(CancellationToken ct)
             => Task.FromResult(new List<TunerHostInfo>());
+
+        public virtual Task<List<TunerHostInfo>> DiscoverDevices(int ms, CancellationToken ct)
+            => DiscoverDevices(ct);
 
         public async Task<List<ChannelInfo>> GetChannels(TunerHostInfo info, CancellationToken ct)
         {

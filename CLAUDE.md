@@ -234,7 +234,13 @@ refresh, at the price of one provider connection per channel — only sensible f
 - `MediaSourceInfo.SupportsProbing` / `AnalyzeDurationMs` / `ReadAtNativeFramerate` / `BufferMs` are
   `[Obsolete]` and `SupportsProbing` is not referenced by `Emby.LiveTV.dll` at all — setting them
   achieves nothing; Emby decides probing itself
-- `ILiveStream` on 4.8.8 and 4.9.5 has no `AddConsumer`/`RemoveConsumer` — don't add them speculatively
+- Emby 4.11 changed two interfaces, and the plugin implements both shapes so one DLL loads on
+  4.9 and 4.11: `ITunerHost.DiscoverDevices` lost its `int` duration argument, and `ILiveStream`
+  dropped the `ConsumerCount` setter for `AddConsumer(string)`/`RemoveConsumer(string)`. Every
+  member that only one version's interface declares must be `virtual`: the runtime maps an
+  interface slot only onto a virtual method, so a plain one compiles fine against one version and
+  throws `TypeLoadException` on the other. Verified by building against 4.9.5.0 and 4.11.0.22
+  and loading each build with the other version's assemblies (`GetInterfaceMap` on both types)
 - `MediaStream.IsTextSubtitleStream` is read-only on 4.9.5 — assigning it does not compile
 - The probe parsers under `LiveTv/Probe/` deliberately reference no MediaBrowser type, so they can be
   compiled into a plain console harness and diffed against `ffprobe` without an Emby install

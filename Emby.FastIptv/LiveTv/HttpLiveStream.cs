@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipelines;
@@ -48,7 +49,24 @@ namespace Emby.FastIptv.LiveTv
             DateOpened = DateTimeOffset.UtcNow;
         }
 
-        public int ConsumerCount { get; set; }
+        // Emby 4.11 tracks consumers by id through AddConsumer/RemoveConsumer and reads
+        // ConsumerCount; 4.9 and older have no such methods and assign ConsumerCount directly.
+        // Both paths stay so one DLL loads on either version. The members one version's interface
+        // does not declare are virtual, because the runtime only maps an interface slot onto a
+        // virtual method.
+        private readonly ConcurrentDictionary<string, bool> _consumers = new ConcurrentDictionary<string, bool>();
+        private int _legacyConsumerCount;
+
+        public virtual int ConsumerCount
+        {
+            get => _consumers.Count + _legacyConsumerCount;
+            set => _legacyConsumerCount = value;
+        }
+
+        public virtual void AddConsumer(string consumerId) => _consumers[consumerId ?? string.Empty] = true;
+
+        public virtual void RemoveConsumer(string consumerId) => _consumers.TryRemove(consumerId ?? string.Empty, out _);
+
         public string OriginalStreamId { get; set; }
         public string TunerHostId { get; }
         public bool EnableStreamSharing => false;

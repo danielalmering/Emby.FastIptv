@@ -9,9 +9,11 @@
        dotnet build -p:EmbySystemDir="<path to Emby-Server\system>"
        Defaults to the per-user install, because that is the one that actually loads the
        plugin on a normal Windows setup; a Program Files install is often an older leftover
-       and building against the wrong version is silent until the plugin fails to load. -->
+       and building against the wrong version is silent until the plugin fails to load.
+       On Linux the .deb install at /opt/emby-server/system is picked up instead. -->
   <PropertyGroup>
     <EmbySystemDir Condition="'$(EmbySystemDir)' == '' And Exists('$(APPDATA)\Emby-Server\system\MediaBrowser.Controller.dll')">$(APPDATA)\Emby-Server\system</EmbySystemDir>
+    <EmbySystemDir Condition="'$(EmbySystemDir)' == '' And Exists('/opt/emby-server/system/MediaBrowser.Controller.dll')">/opt/emby-server/system</EmbySystemDir>
     <EmbySystemDir Condition="'$(EmbySystemDir)' == ''">$(ProgramFiles)\Emby-Server\system</EmbySystemDir>
   </PropertyGroup>
 
